@@ -40,7 +40,10 @@ export function reduceFraction(n, d) {
 function replaceUnicode(text) {
   let out = text;
   for (const [glyph, ascii] of Object.entries(UNICODE_FRACTIONS)) {
-    out = out.split(glyph).join(ascii);
+    // Keep a pasted mixed number, e.g. 1½, from turning into 11/2.
+    out = out.replaceAll(new RegExp(`(\\d)?${glyph}`, "g"), (_, digit) =>
+      digit ? `${digit} ${ascii}` : ascii
+    );
   }
   return out;
 }

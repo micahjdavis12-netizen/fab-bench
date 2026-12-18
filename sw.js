@@ -1,4 +1,4 @@
-const CACHE = "fab-bench-v64";
+const CACHE = "fab-bench-v65";
 const ASSETS = [
   "./",
   "./index.html",

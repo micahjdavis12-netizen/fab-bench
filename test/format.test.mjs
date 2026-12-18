@@ -8,6 +8,8 @@ import {
   fractionWasRounded,
   inchesFromFraction,
   lengthConversions,
+  parseAngle,
+  parseLength,
 } from "../js/parse.js";
 import { TAP_MS, TAP_SLOP, classifyLenTap } from "../js/tap.js";
 
@@ -64,4 +66,17 @@ test("a second tap in the same spot toggles, a distant tap does not", () => {
   assert.equal(late.toggle, false);
   const far = classifyLenTap(first.prev, { x: 10 + TAP_SLOP + 1, y: 20, t: 1100 });
   assert.equal(far.toggle, false);
+});
+
+test("pasted Unicode mixed fractions keep the whole number separate", () => {
+  for (const [input, inches] of [
+    ["1½", 1.5], ["2¾", 2.75], ["1⅛", 1.125], ["1½″", 1.5],
+    ["3′ 4½″", 40.5], ["3½′", 42], ["25½ mm", 25.5 / 25.4],
+    ["1 ½", 1.5], ["1 1/2", 1.5], ["½", 0.5], ["12-3/8", 12.375],
+    ["250 mm", 250 / 25.4], ["1.5", 1.5],
+  ]) {
+    assert.equal(parseLength(input).inches, inches, input);
+  }
+  assert.equal(parseAngle("22½°").degrees, 22.5);
+  assert.equal(parseLength("1 1/0").error, "A fraction cannot have a denominator of zero.");
 });
